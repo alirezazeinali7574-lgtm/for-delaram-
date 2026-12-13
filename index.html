@@ -1,0 +1,914 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>for delaram</title>
+    <!-- Load Vazirmatn Persian Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        roseBlush: '#fff0f5',
+                        roseSoft: '#ffe4e9',
+                        roseMain: '#f43f5e',
+                        roseDeep: '#be123c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 45%, #fef3c7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Floating Background Hearts */
+        .bg-hearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -40px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.42;
+            }
+            85% {
+                opacity: 0.32;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(25deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 20px 50px -15px rgba(244, 63, 94, 0.2), 0 0 0 1px rgba(255, 228, 230, 0.65);
+        }
+
+        /* Step Transitions */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px) scale(0.98);
+        }
+
+        .screen.active {
+            display: block;
+            animation: screenIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes screenIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Playful Animations */
+        @keyframes bounceSoft {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.05); }
+        }
+        .animate-bounce-soft {
+            animation: bounceSoft 2.2s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        @keyframes carDrive {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-4px) rotate(-1deg); }
+            75% { transform: translateX(4px) rotate(1deg); }
+        }
+        .animate-car {
+            animation: carDrive 1.8s ease-in-out infinite;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Dodging Button Smoothness */
+        #no-btn {
+            transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
+        }
+
+        #yes-btn {
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        /* Compact Calendar Day Button */
+        .cal-day {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.4rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: all 0.16s ease;
+        }
+        .cal-day:hover {
+            background-color: #ffe4e6;
+            color: #be123c;
+        }
+        .cal-day.selected {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            box-shadow: 0 3px 8px -1px rgba(244, 63, 94, 0.5);
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-5 relative selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Subtle Hidden Trigger Dot in Top-Left Corner (3 quick clicks to open results) -->
+    <button id="secret-trigger" type="button" aria-label="results"
+        class="fixed top-3 left-3 z-40 w-7 h-7 flex items-center justify-center rounded-full cursor-default focus:outline-none"
+        style="opacity: 0.15;">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-400 block"></span>
+    </button>
+
+    <!-- Background Floating Hearts -->
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <!-- Confetti / Heart Burst Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Container Card -->
+    <main id="app-card" class="glass-card relative z-10 w-full max-w-md rounded-3xl p-5 sm:p-7 text-center overflow-hidden">
+
+        <!-- ========================================== -->
+        <!-- SCREEN 1: THE INVITATION                   -->
+        <!-- ========================================== -->
+        <section id="screen-1" class="screen active">
+            <!-- Real Puss in Boots Pleading Eyes GIF -->
+            <div class="flex justify-center mb-4">
+                <div class="relative w-52 h-44 sm:w-60 sm:h-48 rounded-3xl overflow-hidden shadow-xl shadow-rose-300/60 border-4 border-rose-200/90 ring-4 ring-rose-100/70 bg-rose-50 flex items-center justify-center">
+                    <img id="cat-photo"
+                        src="https://media.giphy.com/media/qUIm5wu6LAAog/giphy.gif"
+                        alt="چشم‌های گربه چکمه‌پوش"
+                        class="w-full h-full object-cover object-center" />
+                </div>
+            </div>
+
+            <!-- Main Question -->
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-900 leading-relaxed mb-2">
+                دلارام با من میای سر قرار ؟؟
+            </h1>
+
+            <!-- Dynamic Playful Message Bubble (cycles on No attempts) -->
+            <div id="dodge-msg-wrapper" class="min-h-[40px] flex items-center justify-center mb-3">
+                <div id="dodge-msg" class="hidden px-4 py-1.5 rounded-full bg-rose-100 border border-rose-200 text-rose-700 text-sm font-bold shadow-sm">
+                </div>
+            </div>
+
+            <!-- Interactive Buttons Arena -->
+            <div id="buttons-arena" class="relative min-h-[120px] flex items-center justify-center gap-4 pt-2">
+                <!-- YES Button -->
+                <button id="yes-btn" type="button"
+                    class="relative z-20 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-extrabold text-lg shadow-lg shadow-rose-300/60 hover:shadow-rose-400/80 active:scale-95 cursor-pointer">
+                    اره ♥️
+                </button>
+
+                <!-- NO Button (Dodges!) -->
+                <button id="no-btn" type="button"
+                    class="z-30 px-7 py-3.5 rounded-2xl bg-gray-100 text-gray-600 border border-gray-200 font-bold text-base shadow-sm cursor-pointer select-none">
+                    نه☹️
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 2: SURPRISE REACTION                -->
+        <!-- ========================================== -->
+        <section id="screen-2" class="screen py-4">
+            <div class="text-7xl sm:text-8xl mb-5 animate-bounce-soft select-none">😲</div>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-rose-900 mb-3 leading-snug">
+                وایسا .... واقعا گفتی اره؟؟؟؟
+            </h2>
+
+            <p class="text-base sm:text-lg text-rose-700/90 font-medium leading-relaxed mb-8 px-2">
+                باورم نمیشه ! فقط چند تا سوال میپرسم جواب بده 😍
+            </p>
+
+            <button id="go-to-calendar-btn" type="button"
+                class="w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-extrabold text-lg shadow-lg shadow-rose-300/60 hover:scale-[1.03] active:scale-95 transition-all cursor-pointer">
+                بریم 😍
+            </button>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 3: COMPACT DATE & TIME PICKER       -->
+        <!-- ========================================== -->
+        <section id="screen-3" class="screen">
+            <div class="mb-3">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-rose-900">
+                    کی وقتت آزاده؟؟
+                </h2>
+                <p class="text-xs sm:text-sm text-rose-600 font-medium mt-0.5">
+                    ی روز انتخاب کن
+                </p>
+            </div>
+
+            <!-- Compact Side-by-Side Two-Month Persian Calendar (Azar on Right, Dey on Left in RTL) -->
+            <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-3.5">
+                <!-- Month 1 (Right in RTL): آذر ۱۴۰۵ -->
+                <div class="bg-white/90 rounded-2xl p-2 border border-rose-100 shadow-sm">
+                    <div class="text-xs font-extrabold text-rose-800 bg-rose-50 rounded-xl py-1 mb-1.5">
+                        آذر ۱۴۰۵
+                    </div>
+                    <div class="grid grid-cols-7 gap-0.5 text-[10px] font-bold text-rose-400 mb-1">
+                        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+                    </div>
+                    <div id="cal-azar" class="grid grid-cols-7 gap-0.5"></div>
+                </div>
+
+                <!-- Month 2 (Left in RTL): دی ۱۴۰۵ -->
+                <div class="bg-white/90 rounded-2xl p-2 border border-rose-100 shadow-sm">
+                    <div class="text-xs font-extrabold text-rose-800 bg-rose-50 rounded-xl py-1 mb-1.5">
+                        دی ۱۴۰۵
+                    </div>
+                    <div class="grid grid-cols-7 gap-0.5 text-[10px] font-bold text-rose-400 mb-1">
+                        <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+                    </div>
+                    <div id="cal-dey" class="grid grid-cols-7 gap-0.5"></div>
+                </div>
+            </div>
+
+            <!-- Compact Time Selector inside the exact same view -->
+            <div class="bg-white/85 rounded-2xl p-2.5 border border-rose-100 shadow-sm mb-3.5">
+                <div class="flex items-center justify-between mb-2 px-0.5">
+                    <span class="text-xs font-extrabold text-rose-800">ساعت قرار:</span>
+                    <span id="selected-date-preview" class="text-[11px] font-bold text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">
+                        هنوز روزی انتخاب نشده
+                    </span>
+                </div>
+                <div id="time-pills" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Validation Hint -->
+            <p id="date-error-hint" class="hidden text-xs font-bold text-rose-600 mb-2">
+                اول یکی از روزهای تقویم رو انتخاب کن عزیزم 🥺
+            </p>
+
+            <!-- Next Button -->
+            <button id="go-to-food-btn" type="button"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-extrabold text-base shadow-lg shadow-rose-300/50 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
+                ادامه ➡️
+            </button>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 4: FOOD SELECTION                   -->
+        <!-- ========================================== -->
+        <section id="screen-4" class="screen">
+            <div class="text-5xl sm:text-6xl mb-1 animate-bounce-soft select-none">😋</div>
+            <h2 class="text-2xl font-extrabold text-rose-900 mb-4">
+                چی بخوریم؟
+            </h2>
+
+            <!-- 5 Food Cards with Real Photos -->
+            <div id="food-list" class="grid grid-cols-1 gap-2.5 mb-4 text-right">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Validation Hint -->
+            <p id="food-error-hint" class="hidden text-xs font-bold text-rose-600 mb-2">
+                یکی از خوشمزه‌ها رو انتخاب کن 😋
+            </p>
+
+            <button id="confirm-food-btn" type="button"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-extrabold text-base shadow-lg shadow-rose-300/60 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer">
+                تایید و ثبت نهایی 💖
+            </button>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 5: FINAL CELEBRATION                -->
+        <!-- ========================================== -->
+        <section id="screen-5" class="screen py-3">
+            <!-- Cute Animated Car & Hearts Visual -->
+            <div class="flex justify-center items-center gap-2 mb-4">
+                <span class="text-2xl animate-pulse">💖</span>
+                <div class="text-6xl animate-car select-none">🚗</div>
+                <span class="text-2xl animate-pulse">✨</span>
+            </div>
+
+            <h2 id="final-heading" class="text-xl sm:text-2xl font-extrabold text-rose-900 leading-relaxed mb-6 px-1">
+                خوشحالم ک نه نگفتی ! ساعت ۶ آماده باش میام دنبالت 🚗
+            </h2>
+
+            <!-- Subtle Charming Footer -->
+            <p class="text-[11px] sm:text-xs text-rose-500/80 font-medium tracking-tight pt-3 border-t border-rose-100/80">
+                آدمای عادی پیام میدن ولی من برات سایت ساختم 😌
+            </p>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- HIDDEN RESULTS MODAL (FOR SENDER)          -->
+    <!-- ========================================== -->
+    <div id="results-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-rose-950/40 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-rose-100 max-h-[82vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-rose-100">
+                <h3 class="text-lg font-extrabold text-rose-900">انتخاب‌های دلارام 💌</h3>
+                <div class="flex items-center gap-2">
+                    <button id="refresh-results-btn" type="button"
+                        class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer">
+                        بروزرسانی ↻
+                    </button>
+                    <button id="close-modal-btn" type="button"
+                        class="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold flex items-center justify-center transition cursor-pointer">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <div id="results-list" class="overflow-y-auto space-y-2.5 flex-1 text-right pr-0.5">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- APPLICATION & FIRESTORE SCRIPT             -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =========================================================
+           FIREBASE INITIALIZATION (WITH GRACEFUL FALLBACK)
+        ========================================================= */
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'for-delaram-app';
+        const memoryFallbackStore = [];
+
+        async function initStorage() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                }
+            } catch (err) {
+                console.warn('Cloud storage unavailable, using session fallback.', err);
+                db = null;
+            }
+        }
+
+        async function saveSubmission(data) {
+            const record = {
+                month: data.month,
+                day: data.day,
+                dateText: data.dateText,
+                time: data.time,
+                food: data.food,
+                createdAt: Date.now()
+            };
+
+            // Always keep a copy in memory fallback
+            memoryFallbackStore.unshift(record);
+
+            // Save to Firestore if initialized & authenticated
+            if (db && currentUser) {
+                try {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'delaram_responses');
+                    await addDoc(colRef, record);
+                } catch (err) {
+                    console.error('Error saving response:', err);
+                }
+            }
+        }
+
+        async function loadSubmissions() {
+            if (db && currentUser) {
+                try {
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'delaram_responses');
+                    const snap = await getDocs(colRef);
+                    const items = [];
+                    snap.forEach(docSnap => {
+                        items.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    // Sort newest first in JS memory (no compound query)
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    return items;
+                } catch (err) {
+                    console.error('Error loading responses:', err);
+                }
+            }
+            return memoryFallbackStore;
+        }
+
+        /* =========================================================
+           STATE & CONSTANTS
+        ========================================================= */
+        const state = {
+            dodgeCount: 0,
+            selectedMonth: null,
+            selectedDay: null,
+            selectedDateText: null,
+            selectedTime: '۶ عصر',
+            selectedFood: null
+        };
+
+        const dodgeMessages = [
+            'ی بار دیگه فکر کن😢',
+            'نه نمیشه',
+            'دکمه رو نمیتونی بزنی 😂',
+            'لجباز نباش😒',
+            'بیخیال شو و آره رو بزن😉'
+        ];
+
+        const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        function toPersianNum(num) {
+            return String(num).replace(/\d/g, d => persianDigits[Number(d)]);
+        }
+
+        function formatPersianTimestamp(ts) {
+            if (!ts) return 'نامشخص';
+            try {
+                return new Intl.DateTimeFormat('fa-IR', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short'
+                }).format(new Date(ts));
+            } catch {
+                return new Date(ts).toLocaleString();
+            }
+        }
+
+        /* =========================================================
+           CAT PHOTO FALLBACK
+        ========================================================= */
+        const catPhoto = document.getElementById('cat-photo');
+        const catFallbackSvg = document.getElementById('cat-fallback-svg');
+        catPhoto.addEventListener('error', () => {
+            catPhoto.classList.add('hidden');
+            catFallbackSvg.classList.remove('hidden');
+        });
+
+        /* =========================================================
+           BACKGROUND FLOATING HEARTS
+        ========================================================= */
+        function initBackgroundHearts() {
+            const container = document.getElementById('bg-hearts');
+            const hearts = ['♥️', '💖', '💕', '🌸', '✨'];
+            for (let i = 0; i < 16; i++) {
+                const el = document.createElement('span');
+                el.className = 'floating-heart';
+                el.textContent = hearts[i % hearts.length];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (14 + Math.random() * 15) + 'px';
+                el.style.animationDuration = (9 + Math.random() * 10) + 's';
+                el.style.animationDelay = (Math.random() * 8) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        /* =========================================================
+           CONFETTI & HEARTS BURST (CANVAS)
+        ========================================================= */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let particles = [];
+        let animFrameId = null;
+
+        function resizeCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchCelebration(count = 65) {
+            const colors = ['#f43f5e', '#fb7185', '#fda4af', '#f59e0b', '#ec4899', '#ffffff'];
+            const shapes = ['heart', 'circle', 'rect'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: window.innerWidth / 2 + (Math.random() - 0.5) * 160,
+                    y: window.innerHeight / 2 + (Math.random() - 0.5) * 80,
+                    vx: (Math.random() - 0.5) * 11,
+                    vy: -Math.random() * 10 - 3,
+                    gravity: 0.22,
+                    size: 6 + Math.random() * 8,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    shape: shapes[Math.floor(Math.random() * shapes.length)],
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.2,
+                    alpha: 1
+                });
+            }
+            if (!animFrameId) animateConfetti();
+        }
+
+        function drawHeart(c, x, y, size) {
+            c.beginPath();
+            const topCurveHeight = size * 0.3;
+            c.moveTo(x, y + topCurveHeight);
+            c.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+            c.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.2, x, y + size);
+            c.bezierCurveTo(x, y + (size + topCurveHeight) / 1.2, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+            c.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+            c.closePath();
+            c.fill();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            particles = particles.filter(p => p.alpha > 0.02 && p.y < confettiCanvas.height + 40);
+
+            for (const p of particles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.rotation += p.vRot;
+                p.alpha -= 0.008;
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+
+                if (p.shape === 'heart') {
+                    drawHeart(ctx, 0, -p.size / 2, p.size);
+                } else if (p.shape === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                }
+                ctx.restore();
+            }
+
+            if (particles.length > 0) {
+                animFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animFrameId = null;
+            }
+        }
+
+        /* =========================================================
+           SCREEN NAVIGATION
+        ========================================================= */
+        function goToScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(`screen-${num}`);
+            if (target) target.classList.add('active');
+        }
+
+        /* =========================================================
+           SCREEN 1: DODGING "NO" BUTTON LOGIC
+        ========================================================= */
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const dodgeMsg = document.getElementById('dodge-msg');
+        const arena = document.getElementById('buttons-arena');
+
+        function handleNoDodge(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            const msgIndex = Math.min(state.dodgeCount, dodgeMessages.length - 1);
+            dodgeMsg.textContent = dodgeMessages[msgIndex];
+            dodgeMsg.classList.remove('hidden', 'animate-pop');
+            void dodgeMsg.offsetWidth;
+            dodgeMsg.classList.add('animate-pop');
+
+            state.dodgeCount++;
+
+            const newScale = Math.min(1 + state.dodgeCount * 0.055, 1.28);
+            yesBtn.style.transform = `scale(${newScale})`;
+
+            const arenaRect = arena.getBoundingClientRect();
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            const maxLeft = Math.max(8, arenaRect.width - btnWidth - 8);
+            const maxTop = Math.max(8, arenaRect.height - btnHeight - 8);
+
+            noBtn.style.position = 'absolute';
+
+            let randLeft, randTop;
+            let tries = 0;
+            const currentLeft = parseFloat(noBtn.style.left) || 0;
+            const currentTop = parseFloat(noBtn.style.top) || 0;
+
+            do {
+                randLeft = Math.floor(Math.random() * maxLeft);
+                randTop = Math.floor(Math.random() * maxTop);
+                tries++;
+            } while (Math.hypot(randLeft - currentLeft, randTop - currentTop) < 55 && tries < 10);
+
+            noBtn.style.left = `${randLeft}px`;
+            noBtn.style.top = `${randTop}px`;
+        }
+
+        noBtn.addEventListener('mouseenter', handleNoDodge);
+        noBtn.addEventListener('touchstart', handleNoDodge, { passive: false });
+        noBtn.addEventListener('click', handleNoDodge);
+
+        yesBtn.addEventListener('click', () => {
+            launchCelebration(45);
+            goToScreen(2);
+        });
+
+        /* =========================================================
+           SCREEN 2 -> SCREEN 3
+        ========================================================= */
+        document.getElementById('go-to-calendar-btn').addEventListener('click', () => {
+            goToScreen(3);
+        });
+
+        /* =========================================================
+           SCREEN 3: COMPACT PERSIAN CALENDAR & TIME PICKER
+        ========================================================= */
+        function buildMonthCalendar(containerId, monthName, totalDays, startDayIndex) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            for (let i = 0; i < startDayIndex; i++) {
+                container.appendChild(document.createElement('div'));
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'cal-day text-gray-700 cursor-pointer';
+                btn.textContent = toPersianNum(day);
+                const fullDate = `${toPersianNum(day)} ${monthName}`;
+
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cal-day.selected').forEach(el => el.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    state.selectedMonth = monthName;
+                    state.selectedDay = toPersianNum(day);
+                    state.selectedDateText = fullDate;
+                    document.getElementById('selected-date-preview').textContent = fullDate;
+                    document.getElementById('date-error-hint').classList.add('hidden');
+                });
+
+                container.appendChild(btn);
+            }
+        }
+
+        function initTimePicker() {
+            const times = ['۴ عصر', '۵ عصر', '۶ عصر', '۷ شب', '۸ شب', '۹ شب'];
+            const container = document.getElementById('time-pills');
+            container.innerHTML = '';
+
+            times.forEach(t => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isSelected = t === state.selectedTime;
+                btn.className = `py-1.5 px-1 rounded-xl text-[11px] sm:text-xs font-bold border transition-all cursor-pointer ${
+                    isSelected
+                        ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
+                        : 'bg-rose-50/70 text-rose-700 border-rose-100 hover:bg-rose-100'
+                }`;
+                btn.textContent = t;
+                btn.addEventListener('click', () => {
+                    state.selectedTime = t;
+                    initTimePicker();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        buildMonthCalendar('cal-azar', 'آذر ۱۴۰۵', 30, 1);
+        buildMonthCalendar('cal-dey', 'دی ۱۴۰۵', 30, 3);
+        initTimePicker();
+
+        const goToFoodBtn = document.getElementById('go-to-food-btn');
+        goToFoodBtn.addEventListener('click', () => {
+            if (!state.selectedDateText) {
+                const hint = document.getElementById('date-error-hint');
+                hint.classList.remove('hidden');
+                goToFoodBtn.classList.remove('animate-shake');
+                void goToFoodBtn.offsetWidth;
+                goToFoodBtn.classList.add('animate-shake');
+                return;
+            }
+            goToScreen(4);
+        });
+
+        /* =========================================================
+           SCREEN 4: FOOD SELECTION WITH REAL PHOTOS
+        ========================================================= */
+        const foodOptions = [
+            {
+                id: 'پیتزا',
+                title: 'پیتزا',
+                subtitle: 'داغ و کشدار و خوشمزه',
+                emoji: '🍕',
+                img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=300&q=80'
+            },
+            {
+                id: 'برگر',
+                title: 'برگر',
+                subtitle: 'آبدار با پنیر گودا',
+                emoji: '🍔',
+                img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=300&q=80'
+            },
+            {
+                id: 'کباب کنجه',
+                title: 'کباب کنجه',
+                subtitle: 'آتیشی و زعفرونی',
+                emoji: '🍢',
+                img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=300&q=80'
+            },
+            {
+                id: 'کافه و کیک',
+                title: 'کافه و کیک',
+                subtitle: 'قهوه گرم و کیک شکلاتی',
+                emoji: '🍰',
+                img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=300&q=80'
+            },
+            {
+                id: 'ذرت',
+                title: 'ذرت',
+                subtitle: 'ذرت مکزیکی داغ و سس‌دار',
+                emoji: '🌽',
+                img: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=300&q=80'
+            }
+        ];
+
+        function initFoodList() {
+            const container = document.getElementById('food-list');
+            container.innerHTML = '';
+
+            foodOptions.forEach(item => {
+                const isSelected = state.selectedFood === item.id;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `w-full flex items-center justify-between p-2.5 rounded-2xl border-2 transition-all cursor-pointer ${
+                    isSelected
+                        ? 'bg-rose-50 border-rose-500 shadow-md shadow-rose-200/50 scale-[1.01]'
+                        : 'bg-white/85 border-rose-100 hover:border-rose-300'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden shadow-sm shrink-0 border border-rose-100 bg-rose-50 flex items-center justify-center relative">
+                            <img src="${item.img}" alt="${item.title}"
+                                class="w-full h-full object-cover"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                            <span class="hidden items-center justify-center w-full h-full text-3xl">${item.emoji}</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-rose-900 text-base">${item.title}</div>
+                            <div class="text-xs text-rose-500/80 font-medium">${item.subtitle}</div>
+                        </div>
+                    </div>
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all shrink-0 ml-1 ${
+                        isSelected ? 'bg-rose-500 border-rose-500 text-white' : 'border-rose-200 text-transparent'
+                    }">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => {
+                    state.selectedFood = item.id;
+                    document.getElementById('food-error-hint').classList.add('hidden');
+                    initFoodList();
+                });
+
+                container.appendChild(card);
+            });
+        }
+        initFoodList();
+
+        const confirmFoodBtn = document.getElementById('confirm-food-btn');
+        confirmFoodBtn.addEventListener('click', async () => {
+            if (!state.selectedFood) {
+                const hint = document.getElementById('food-error-hint');
+                hint.classList.remove('hidden');
+                confirmFoodBtn.classList.remove('animate-shake');
+                void confirmFoodBtn.offsetWidth;
+                confirmFoodBtn.classList.add('animate-shake');
+                return;
+            }
+
+            // Update Final Heading with chosen time
+            document.getElementById('final-heading').textContent =
+                `خوشحالم ک نه نگفتی ! ساعت ${state.selectedTime} آماده باش میام دنبالت 🚗`;
+
+            // Show final screen & celebration immediately
+            goToScreen(5);
+            launchCelebration(95);
+            setTimeout(() => launchCelebration(50), 450);
+
+            // Save choices in background
+            await saveSubmission({
+                month: state.selectedMonth,
+                day: state.selectedDay,
+                dateText: state.selectedDateText,
+                time: state.selectedTime,
+                food: state.selectedFood
+            });
+        });
+
+        /* =========================================================
+           CAT PHOTO FALLBACK CHAIN
+        ========================================================= */
+        const catPhoto = document.getElementById('cat-photo');
+        const pussFallbacks = [
+            'https://i.giphy.com/media/qUIm5wu6LAAog/giphy.gif',
+            'https://media1.giphy.com/media/qUIm5wu6LAAog/giphy.gif'
+        ];
+        let pussFallbackIndex = 0;
+        catPhoto.addEventListener('error', () => {
+            if (pussFallbackIndex < pussFallbacks.length) {
+                catPhoto.src = pussFallbacks[pussFallbackIndex];
+                pussFallbackIndex++;
+            }
+        });
+
+        /* =========================================================
+           BACKGROUND FLOATING HEARTS
+        ========================================================= */
+// ... existing code ... -->
+```
